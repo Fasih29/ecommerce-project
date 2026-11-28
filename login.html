@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShopNow — Login</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <h1 class="logo">ShopNow</h1>
+    <nav class="main-nav">
+      <a href="index.html">Home</a>
+      <a href="products.html">Products</a>
+      <a href="about.html">About</a>
+      <a href="cart.html">Cart <span id="cart-count" class="cart-badge">0</span></a>
+      <span id="auth-nav-slot" class="auth-nav-slot"></span>
+    </nav>
+  </header>
+
+  <main class="auth-shell">
+    <div class="form-card">
+      <h2>Login</h2>
+      <form id="login-form">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" required>
+
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" required>
+
+        <button type="submit">Log in</button>
+      </form>
+      <p style="margin-top: 1rem; text-align: center;">
+        Need an account? <a href="register.html">Register here</a>
+      </p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>&copy; 2025 ShopNow.</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/app.js"></script>
+  <script>
+    const authClient = window.shopSupabaseClient;
+
+    document.getElementById("login-form")?.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      if (!authClient) {
+        alert("Supabase client is not available.");
+        return;
+      }
+
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      const { error } = await authClient.auth.signInWithPassword({ email, password });
+
+      if (error) {
+        alert(error.message);
+        return;
+      }
+
+      window.location.href = "index.html";
+    });
+
+    updateNavForAuth();
+  </script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShopNow — Shopping Cart</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <h1 class="logo">ShopNow</h1>
+    <nav class="main-nav">
+      <a href="index.html">Home</a>
+      <a href="products.html">Products</a>
+      <a href="about.html">About</a>
+      <a href="cart.html">Cart <span id="cart-count" class="cart-badge">0</span></a>
+      <span id="auth-nav-slot" class="auth-nav-slot"></span>
+    </nav>
+  </header>
+
+  <main class="page-shell">
+    <h2>Your Cart</h2>
+    <div id="cart-items" class="cart-items"></div>
+
+    <div class="cart-summary">
+      <p>Subtotal: AED <span id="subtotal">0.00</span></p>
+      <button id="checkout-btn" type="button" class="primary-btn">Proceed to Checkout</button>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>&copy; 2025 ShopNow.</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/app.js"></script>
+  <script>
+    function renderCart() {
+      const cart = window.getCart();
+      const container = document.getElementById("cart-items");
+      const subtotalEl = document.getElementById("subtotal");
+
+      if (!container || !subtotalEl) return;
+
+      if (!Array.isArray(cart) || cart.length === 0) {
+        container.innerHTML = "<p>Your cart is empty.</p>";
+        subtotalEl.textContent = "0.00";
+        window.updateCartBadge();
+        return;
+      }
+
+      let subtotal = 0;
+
+      container.innerHTML = cart.map((item) => {
+        const itemPrice = Number(item.price ?? 0);
+        const itemQuantity = Number(item.quantity ?? 1);
+        const lineTotal = itemPrice * itemQuantity;
+        subtotal += lineTotal;
+
+        const itemId = Number(item.product_id ?? item.id);
+
+        return `
+          <div class="cart-item">
+            <span>${window.escapeHTML(item.name)}</span>
+            <input type="number" min="1" value="${itemQuantity}" onchange="window.updateQuantity(${itemId}, this.value); renderCart();">
+            <span>AED ${lineTotal.toFixed(2)}</span>
+            <button type="button" class="secondary-btn" onclick="window.removeFromCart(${itemId}); renderCart();">Remove</button>
+          </div>
+        `;
+      }).join("");
+
+      subtotalEl.textContent = subtotal.toFixed(2);
+      window.updateCartBadge();
+    }
+
+    document.getElementById("checkout-btn")?.addEventListener("click", async () => {
+      const user = await window.requireLogin();
+      if (user) {
+        window.location.href = "checkout.html";
+      }
+    });
+
+    window.updateNavForAuth();
+    renderCart();
+  </script>
+</body>
+</html>

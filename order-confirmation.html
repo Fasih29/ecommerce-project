@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShopNow — Order Confirmation</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <h1 class="logo">ShopNow</h1>
+    <nav class="main-nav">
+      <a href="index.html">Home</a>
+      <a href="products.html">Products</a>
+      <a href="about.html">About</a>
+      <a href="cart.html">Cart <span id="cart-count" class="cart-badge">0</span></a>
+      <span id="auth-nav-slot" class="auth-nav-slot"></span>
+    </nav>
+  </header>
+
+  <main class="page-shell">
+    <h2>Order Confirmed</h2>
+    <p>Your order has been placed. No payment was processed by this demo.</p>
+    <p><strong>Order number:</strong> <span id="order-number">-</span></p>
+    <p><strong>Status:</strong> <span id="order-status">-</span></p>
+    <div id="order-items" style="margin-top: 1.5rem;"></div>
+    <p style="margin-top: 1rem;"><strong>Total:</strong> AED <span id="order-total">0.00</span></p>
+    <a href="products.html" class="details-link" style="display:inline-block; margin-top:1rem;">Continue shopping</a>
+  </main>
+
+  <footer class="site-footer">
+    <p>&copy; 2025 ShopNow.</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/app.js"></script>
+  <script>
+    const orderId = new URLSearchParams(window.location.search).get("id");
+
+    async function loadConfirmation() {
+      const client = window.shopSupabaseClient;
+      const orderNumberEl = document.getElementById("order-number");
+      const orderStatusEl = document.getElementById("order-status");
+      const orderItemsEl = document.getElementById("order-items");
+      const orderTotalEl = document.getElementById("order-total");
+
+      if (!orderId) {
+        if (orderNumberEl) orderNumberEl.textContent = "Unknown";
+        if (orderItemsEl) orderItemsEl.innerHTML = "<p>No order found.</p>";
+        return;
+      }
+
+      if (!client) {
+        if (orderItemsEl) orderItemsEl.innerHTML = "<p>Supabase client not available.</p>";
+        return;
+      }
+
+      const { data: { user }, error: userError } = await client.auth.getUser();
+      if (userError) {
+        console.error("Could not verify the current user:", userError);
+        if (orderItemsEl) orderItemsEl.textContent = "Could not verify your session. Please try again.";
+        return;
+      }
+      if (!user) {
+        if (orderItemsEl) orderItemsEl.textContent = "Log in to view this order.";
+        return;
+      }
+
+      const { data: order, error: orderError } = await client
+        .from("customer_order")
+        .select("order_id, auth_user_id, total, status")
+        .eq("order_id", orderId)
+        .eq("auth_user_id", user.id)
+        .single();
+
+      if (orderError || !order) {
+        if (orderItemsEl) orderItemsEl.innerHTML = "<p>Order not found.</p>";
+        if (orderError) console.error("Could not load this order:", orderError);
+        return;
+      }
+
+      if (orderNumberEl) orderNumberEl.textContent = order.order_id;
+      if (orderStatusEl) orderStatusEl.textContent = order.status ?? "Pending";
+      if (orderTotalEl) orderTotalEl.textContent = Number(order.total || 0).toFixed(2);
+
+      const { data: items, error: itemsError } = await client
+        .from("order_item")
+        .select("*, product(name)")
+        .eq("order_id", orderId);
+
+      if (itemsError) {
+        if (orderItemsEl) orderItemsEl.textContent = `Could not load order items: ${itemsError.message}`;
+        console.error("Could not load order items:", itemsError);
+        return;
+      }
+
+      if (!items || items.length === 0) {
+        if (orderItemsEl) orderItemsEl.innerHTML = "<p>No order items found.</p>";
+        return;
+      }
+
+      orderItemsEl.innerHTML = items.map((item) => {
+        const productName = item.product?.name ?? "Product";
+        const lineTotal = Number(item.price || 0) * Number(item.quantity || 1);
+        return `<p>${window.escapeHTML(productName)} × ${Number(item.quantity)} — AED ${lineTotal.toFixed(2)}</p>`;
+      }).join("");
+    }
+
+    window.updateNavForAuth();
+    loadConfirmation();
+  </script>
+</body>
+</html>

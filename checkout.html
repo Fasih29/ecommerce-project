@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShopNow — Checkout</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <h1 class="logo">ShopNow</h1>
+    <nav class="main-nav">
+      <a href="index.html">Home</a>
+      <a href="products.html">Products</a>
+      <a href="about.html">About</a>
+      <a href="cart.html">Cart <span id="cart-count" class="cart-badge">0</span></a>
+      <span id="auth-nav-slot" class="auth-nav-slot"></span>
+    </nav>
+  </header>
+
+  <main class="page-shell">
+    <h2>Checkout</h2>
+
+    <form id="checkout-form" class="form-card" style="max-width: 520px;">
+      <label for="name">Full Name</label>
+      <input id="name" type="text" minlength="1" maxlength="100" required>
+
+      <label for="address">Address</label>
+      <textarea id="address" rows="4" minlength="5" maxlength="500" required style="width:100%; padding:0.7rem; border:1px solid #ccc; border-radius:6px;"></textarea>
+
+      <label for="phone">Phone</label>
+      <input id="phone" type="tel" pattern="[0-9+ ]{7,15}" title="Enter 7 to 15 digits, spaces, or plus signs." placeholder="e.g. 0501234567" required>
+
+      <div style="margin-top:1rem;">
+        <p><strong>Order total:</strong> AED <span id="checkout-total">0.00</span></p>
+      </div>
+
+      <button type="submit">Place Order</button>
+    </form>
+  </main>
+
+  <footer class="site-footer">
+    <p>&copy; 2025 ShopNow.</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/app.js"></script>
+  <script>
+    const totalEl = document.getElementById("checkout-total");
+    if (totalEl) {
+      totalEl.textContent = Number(window.getCartSubtotal ? window.getCartSubtotal() : 0).toFixed(2);
+    }
+
+    document.getElementById("checkout-form")?.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const name = document.getElementById("name").value.trim();
+      const address = document.getElementById("address").value.trim();
+      const phone = document.getElementById("phone").value.trim();
+
+      if (!name || !address) {
+        alert("Name and address are required.");
+        return;
+      }
+
+      if (!/^[0-9+ ]{7,15}$/.test(phone)) {
+        alert("Enter a valid phone number.");
+        return;
+      }
+
+      if (typeof window.placeOrder === "function") {
+        await window.placeOrder(name, address, phone);
+      }
+    });
+
+    window.updateNavForAuth();
+  </script>
+</body>
+</html>

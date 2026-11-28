@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShopNow — Products</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header class="site-header">
+        <h1 class="logo">ShopNow</h1>
+        <nav class="main-nav">
+            <a href="index.html">Home</a>
+            <a href="products.html">Products</a>
+            <a href="about.html">About</a>
+            <a href="cart.html">Cart <span id="cart-count" class="cart-badge">0</span></a>
+            <span id="auth-nav-slot" class="auth-nav-slot"></span>
+        </nav>
+    </header>
+
+    <main style="padding: 20px;">
+        <h2>Storefront Catalogue</h2>
+
+        <div class="controls-container" style="margin-bottom: 20px; display: flex; gap: 15px; flex-wrap: wrap; align-items: center;">
+            <input type="text" id="search-box" placeholder="Search products..." style="padding: 8px; width: 200px;">
+            <input type="text" id="smart-search" placeholder='Try: "scratch board under 200"' style="padding: 8px; width: 260px;">
+
+            <div class="category-filters">
+                <button class="category-btn active" data-category="All">All</button>
+                <button class="category-btn" data-category="Tree">Tree</button>
+                <button class="category-btn" data-category="Scratch Board">Scratch Board</button>
+                <button class="category-btn" data-category="Bed">Bed</button>
+                <button class="category-btn" data-category="Toys">Toys</button>
+            </div>
+
+            <select id="sort-select" style="padding: 8px;">
+                <option value="">Sort by Price</option>
+                <option value="low-high">Price: Low to High</option>
+                <option value="high-low">Price: High to Low</option>
+            </select>
+        </div>
+
+        <div id="smart-results" class="smart-results" aria-live="polite"></div>
+        <div id="product-detail-panel" class="product-detail-panel" aria-live="polite" hidden></div>
+        <div id="product-list" class="product-grid"></div>
+    </main>
+
+    <footer class="site-footer">
+        <p>&copy; 2025 ShopNow.</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

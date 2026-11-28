@@ -1,72 +1,37 @@
-<!DOCTYPE html> 
-<html lang="en"> 
-<head>  
-  <meta charset="UTF-8"> 
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
-  <title>Sparkys — Home</title> 
-  <link rel="stylesheet" href="css/style.css"> 
-</head> 
-<body> 
-  <header class="site-header"> 
-<h1 class="logo">ShopNow</h1> 
-    <nav class="main-nav"> 
-      <a href="index.html">Home</a> 
-      <a href="products.html">Products</a> 
-      <a href="about.html">About</a> 
-    </nav> 
-  </header> 
- 
-  <section class="hero"> 
-    <h2></h2> 
-  </section> 
- 
-  <section class="product-grid" id="featured-products"></section> 
- 
- 
-  <script src="js/app.js"></script> 
-</body> 
-</html> 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShopNow — Home</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <h1 class="logo">ShopNow</h1>
+    <nav class="main-nav">
+      <a href="index.html">Home</a>
+      <a href="products.html">Products</a>
+      <a href="about.html">About</a>
+      <a href="cart.html">Cart <span id="cart-count" class="cart-badge">0</span></a>
+      <span id="auth-nav-slot" class="auth-nav-slot"></span>
+    </nav>
+  </header>
 
-<div class="product"> 
-  <img src="images/tree.webp" alt="Tree House - L"> 
-  <h3>Tree House</h3> 
-  <p>AED 350 </p> 
-  <button>Add to Cart</button> 
-</div> 
+  <main>
+    <section class="hero">
+      <h2>Pet essentials for happy, cozy spaces</h2>
+      <p>Discover scratch boards, comfy beds, and playful accessories for your pets.</p>
+    </section>
 
-<div class="product"> 
-  <img src="images/tree2.jpeg" alt="Tree House - S"> 
-  <h3>Tree House - S </h3> 
-  <p>AED 99</p> 
-  <button>Add to Cart</button> 
-</div> 
+    <section class="product-grid" id="featured-products"></section>
+  </main>
 
-<div class="product"> 
-  <img src="images/sc1.jpeg" alt="Wave Scracth Board"> 
-  <h3>Wave Scratch Board</h3> 
-  <p>AED 15 </p> 
-  <button>Add to Cart</button> 
-</div> 
+  <footer class="site-footer">
+    <p>&copy; 2025 ShopNow.</p>
+  </footer>
 
-<div class="product"> 
-  <img src="images/sc2.jpeg" alt="L Shape Scratch Board"> 
-  <h3>L Shape Scratch Board</h3> 
-  <p>AED 40 </p> 
-  <button>Add to Cart</button> 
-
-</div> 
-<div class="product"> 
-  <img src="images/b1.jpeg" alt="Donut Bed"> 
-  <h3>Donut Bed</h3> 
-  <p>AED 40 </p> 
-  <button>Add to Cart</button> 
-</div> 
-
-<div class="product"> 
-  <img src="images/b2.jpeg" alt="Cave Bed"> 
-  <h3>Cave Bed</h3> 
-  <p>AED 40 </p> 
-  <button>Add to Cart</button> 
-</div> 
-
- <footer class="site-footer"><p>&copy; 2025 ShopNow.</p></footer> 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
